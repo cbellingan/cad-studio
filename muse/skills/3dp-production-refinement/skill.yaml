@@ -1,0 +1,10 @@
+name: 3dp-production-refinement
+title: 3D printing production refinement
+description: 'Perform Phase 2 Design-for-3D-Printing (DFM) production refinement on an approved OpenSCAD model. Audits overhangs, build-plate fit, orientation, wall thicknesses, tolerances, and part splitting (with alignment pins/dovetails/joints) for support-free printing on the user Prusa MK3.9S HF0.4 printer, then exports verified printable STLs.'
+include_in_prompt: true
+availability:
+  confidential_vm: true
+  needs_speech: false
+skill_improvement:
+  managed: true
+  needs_review: true

@@ -1,0 +1,10 @@
+name: cad-design
+title: CAD design
+description: 'Design, iterate, and fork parametric 3D CAD models in OpenSCAD (+ BOSL2) from natural language descriptions, reference images, or hand sketches with verified dimensions and multi-view visual self-inspection. Use whenever the user asks to design, model, modify, or fork a 3D object or part.'
+include_in_prompt: true
+availability:
+  confidential_vm: true
+  needs_speech: false
+skill_improvement:
+  managed: true
+  needs_review: true

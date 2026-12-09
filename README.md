@@ -61,6 +61,29 @@ What `install.sh` does:
 2. Find **`cad-studio`** and enable it. *(If this is a fresh install, restart Antigravity once so the newly discovered bundled skills load.)*
 3. Open this repository as your workspace, open the **⋮** menu in the top right of a conversation, and select **Extensions → CAD Studio** to open the live 3D viewer in the side pane.
 
+### Using CAD Studio with Muse
+
+The same workflow runs under Muse, from `muse/` — a mirror of the Antigravity
+plugin with the same two skills (`cad-design`, `3dp-production-refinement`)
+and the same verify-then-inspect rules, adapted for Muse. The Antigravity
+sidecar viewer has no Muse equivalent; Muse presents the 4-view contact sheet
+image and the exported STL files instead.
+
+```bash
+# 1. Toolchain: OpenSCAD Nightly (Manifold) + BOSL2 + Python venv
+#    (same steps as the manual install above; on a headless Linux box,
+#    point OPENSCAD_BIN at the OpenSCAD binary and run sheet renders
+#    under xvfb-run -a — see muse/README.md)
+# 2. Install the Muse skills
+cp -R muse/skills/cad-design muse/skills/3dp-production-refinement ~/workspace/custom-skills/
+# 3. Verify
+.venv/bin/python tools/cad_tool.py verify demo-bracket --mode print_plate --expect-x 45 --expect-y 60 --expect-z 55
+```
+
+A root `AGENTS.md` routes agents to the right tree (`plugin/` for Antigravity,
+`muse/` for Muse). When the CAD method changes, update both trees — only the
+agent-specific parts (tool names, install paths, presentation) differ.
+
 ### Manual Installation (Alternative)
 
 If you prefer installing each component manually:
@@ -101,6 +124,7 @@ Both the sidecar 3D bed grid and `tools/cad_tool.py verify` read `printer_profil
 
 ```text
 cad-studio/
+├── AGENTS.md                          # Agent router: plugin/ for Antigravity, muse/ for Muse
 ├── install.sh                         # One-command local setup & plugin installer
 ├── requirements.txt                   # Python verification dependencies (trimesh, numpy, pillow)
 ├── printer_profile.json               # Printer bed volume, nozzle, extrusion widths & clearances
@@ -113,20 +137,26 @@ cad-studio/
 │       ├── presets.json
 │       └── renders/
 ├── libraries/                         # BOSL2 downloaded here by install.sh (gitignored)
-└── plugin/                            # Antigravity plugin source (installed to ~/.gemini/config/plugins/cad-studio)
-    ├── plugin.json
-    ├── assets/logo.svg
+├── plugin/                            # Antigravity plugin source (installed to ~/.gemini/config/plugins/cad-studio)
+│   ├── plugin.json
+│   ├── assets/logo.svg
+│   ├── rules/AGENTS.md
+│   ├── skills/
+│   │   ├── cad-design/SKILL.md
+│   │   └── 3dp-production-refinement/SKILL.md
+│   └── sidecars/viewer/               # Offline Three.js + Node.js SidecarApp panel
+│       ├── sidecar.json
+│       ├── main.mjs
+│       ├── index.html
+│       ├── app.js
+│       ├── styles.css
+│       └── three-bundle.js
+└── muse/                              # Muse mirror of the Antigravity plugin (same skills + rules, Muse-adapted)
+    ├── README.md
     ├── rules/AGENTS.md
-    ├── skills/
-    │   ├── cad-design/SKILL.md
-    │   └── 3dp-production-refinement/SKILL.md
-    └── sidecars/viewer/               # Offline Three.js + Node.js SidecarApp panel
-        ├── sidecar.json
-        ├── main.mjs
-        ├── index.html
-        ├── app.js
-        ├── styles.css
-        └── three-bundle.js
+    └── skills/
+        ├── cad-design/SKILL.md
+        └── 3dp-production-refinement/SKILL.md
 ```
 
 ---
