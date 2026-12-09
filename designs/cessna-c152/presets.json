@@ -1,0 +1,30 @@
+{
+  "default": {
+    "render_mode": "assembled",
+    "model_scale": 1.0,
+    "aileron_deflection": 0,
+    "flap_deflection": 0,
+    "elevator_deflection": 0,
+    "rudder_deflection": 0
+  },
+  "forward_slip_demo": {
+    "render_mode": "assembled",
+    "model_scale": 1.0,
+    "aileron_deflection": -20,
+    "flap_deflection": 30,
+    "elevator_deflection": 10,
+    "rudder_deflection": 25
+  },
+  "plate_1_prusa": {
+    "render_mode": "plate_1_fuselage",
+    "model_scale": 1.0
+  },
+  "plate_2_prusa": {
+    "render_mode": "plate_2_wings_tail",
+    "model_scale": 1.0
+  },
+  "compact_85pct": {
+    "render_mode": "assembled",
+    "model_scale": 0.85
+  }
+}

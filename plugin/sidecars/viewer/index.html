@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CAD Studio</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/preload.js"></script>
+  <script src="/three-bundle.js"></script>
+</head>
+<body>
+  <div class="studio">
+    <!-- Top Bar: Design Selector & Quick Actions -->
+    <header class="topbar">
+      <div class="topbar-row">
+        <label class="sr-only" for="design-select">Active Design</label>
+        <select id="design-select" class="design-select" aria-label="Select CAD design"></select>
+        <button id="btn-refresh" type="button" class="icon-btn secondary" title="Reload designs & recompile">↻</button>
+        <button id="btn-fork" type="button" class="secondary compact" title="Fork current design into a new variant">Fork</button>
+      </div>
+      <div id="mode-bar" class="mode-bar" hidden></div>
+    </header>
+
+    <!-- 3D Viewport -->
+    <section class="viewport-wrap" aria-label="3D model preview">
+      <div id="viewport" class="viewport"></div>
+
+      <!-- Camera presets -->
+      <div class="vp-overlay vp-top-left" role="toolbar" aria-label="Camera views">
+        <button type="button" class="chip" data-view="iso">Iso</button>
+        <button type="button" class="chip" data-view="front">Front</button>
+        <button type="button" class="chip" data-view="right">Right</button>
+        <button type="button" class="chip" data-view="top">Top</button>
+        <button type="button" class="chip" data-view="fit">Fit</button>
+      </div>
+
+      <!-- Display toggles -->
+      <div class="vp-overlay vp-top-right" role="toolbar" aria-label="Display overlays">
+        <button id="toggle-bed" type="button" class="chip active" aria-pressed="true" title="Toggle Prusa MK3.9S 250×210×220 mm build plate">Bed</button>
+        <button id="toggle-overhangs" type="button" class="chip" aria-pressed="false" title="Highlight faces >45° (amber) and >60° (red)">Overhangs</button>
+        <button id="toggle-wire" type="button" class="chip" aria-pressed="false" title="Toggle wireframe overlay">Wire</button>
+        <button id="toggle-slice" type="button" class="chip" aria-pressed="false" title="Toggle Z cross-section plane">Slice</button>
+      </div>
+
+      <!-- Compile spinner / error overlay -->
+      <div id="vp-status" class="vp-status" hidden>Compiling…</div>
+      <div id="vp-error" class="vp-error" hidden></div>
+
+      <!-- Bottom HUD: verified dimensions & printability -->
+      <div id="vp-hud" class="vp-hud" hidden>
+        <span id="hud-dims" class="hud-pill strong">—</span>
+        <span id="hud-bed" class="hud-pill">—</span>
+        <span id="hud-overhang" class="hud-pill">—</span>
+        <span id="hud-mass" class="hud-pill">—</span>
+        <span id="hud-time" class="hud-pill muted">—</span>
+      </div>
+    </section>
+
+    <!-- Optional Z Cross-Section Bar -->
+    <div id="slice-bar" class="slice-bar" hidden>
+      <label for="slice-slider" class="slice-label">Z Slice</label>
+      <input id="slice-slider" type="range" class="cad-range" min="0" max="100" step="0.5" value="100">
+      <span id="slice-val" class="mono small">100%</span>
+    </div>
+
+    <!-- Warnings Banner (if any printability issues detected) -->
+    <div id="warnings-box" class="warnings-box" hidden></div>
+
+    <!-- Action Bar -->
+    <section class="action-bar" aria-label="Export and workflow actions">
+      <button id="btn-slicer" type="button" class="btn-prusa" title="Compile current parameters to STL and open directly in your local PrusaSlicer app">
+        <svg class="prusa-icon" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
+          <circle cx="12" cy="12" r="10" fill="#6b7280"/>
+          <path d="M12 2a10 10 0 0 1 7.07 17.07L4.93 19.07A10 10 0 0 1 12 2Z" fill="#fa6831" transform="rotate(135 12 12)"/>
+        </svg>
+        <span>Open in PrusaSlicer</span>
+      </button>
+      <button id="btn-save" type="button" disabled title="Write adjusted slider values back to design.scad">Save to .scad</button>
+      <button id="btn-export-stl" type="button" class="secondary">Export STL</button>
+      <button id="btn-refine" type="button" class="secondary accent-outline" hidden title="Ask Antigravity to run Phase 2 Production Refinement for Prusa MK3.9S">Refine for 3DP →</button>
+    </section>
+
+    <!-- Presets Bar -->
+    <section id="presets-bar" class="presets-bar" hidden>
+      <label for="preset-select" class="small muted">Preset</label>
+      <select id="preset-select" class="preset-select"></select>
+      <button id="btn-save-preset" type="button" class="secondary compact">+ Save</button>
+      <button id="btn-reset" type="button" class="secondary compact" title="Reset sliders to saved .scad values">Reset</button>
+    </section>
+
+    <!-- Auto-Extracted Parametric Controls -->
+    <section class="params-section" aria-label="Parametric controls">
+      <div id="params-container" class="params-container">
+        <p class="empty-msg muted">Open a workspace containing <code>designs/&lt;name&gt;/design.scad</code> to begin.</p>
+      </div>
+    </section>
+  </div>
+
+  <!-- Lightweight inline modal for Fork / Save Preset -->
+  <dialog id="prompt-dialog" class="modal">
+    <form method="dialog" class="modal-form">
+      <h2 id="prompt-title">New Name</h2>
+      <p id="prompt-desc" class="muted small"></p>
+      <input id="prompt-input" type="text" required autocomplete="off">
+      <div class="modal-actions">
+        <button type="button" id="prompt-cancel" class="secondary">Cancel</button>
+        <button type="submit" id="prompt-ok">Confirm</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

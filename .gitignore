@@ -1,0 +1,10 @@
+.venv/
+.vendor/
+libraries/BOSL2/
+__pycache__/
+*.pyc
+.DS_Store
+designs/*/exports/
+designs/*/renders/*.tmp.*
+designs/*/.cache/
+plugin/sidecars/*/.data/

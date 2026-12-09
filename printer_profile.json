@@ -1,0 +1,37 @@
+{
+  "name": "Original Prusa MK3.9S HF0.4 nozzle",
+  "printer_model": "MK3.9S",
+  "printer_variant": "HF0.4",
+  "prusaslicer_bin": "/Applications/Original Prusa Drivers/PrusaSlicer.app/Contents/MacOS/PrusaSlicer",
+  "bed_mm": {
+    "x": 250,
+    "y": 210,
+    "z": 220
+  },
+  "nozzle_mm": 0.4,
+  "extrusion_width_mm": 0.45,
+  "layer_height_mm": {
+    "min": 0.07,
+    "default": 0.2,
+    "structural": 0.2,
+    "detail": 0.15,
+    "draft": 0.25,
+    "max": 0.3
+  },
+  "elephant_foot_compensation_mm": 0.2,
+  "recommended_wall_mm": {
+    "minimum": 0.9,
+    "standard": 1.35,
+    "strong": 1.8,
+    "structural": 2.7
+  },
+  "clearances_mm": {
+    "press_fit": 0.12,
+    "snug_joint": 0.2,
+    "sliding_fit": 0.3,
+    "threads": 0.25
+  },
+  "overhang_max_deg": 45,
+  "overhang_severe_deg": 60,
+  "max_bridge_mm": 25
+}

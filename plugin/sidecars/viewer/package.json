@@ -1,0 +1,7 @@
+{
+  "name": "cad-studio-viewer",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Antigravity sidecar UI extension for parametric OpenSCAD 3D viewing and 3D printing."
+}

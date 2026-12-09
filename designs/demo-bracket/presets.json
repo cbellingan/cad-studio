@@ -1,0 +1,20 @@
+{
+  "default": {
+    "bracket_width": 45,
+    "base_length": 60,
+    "wall_height": 55,
+    "wall_thickness": 5.4,
+    "gusset_thickness": 3.6,
+    "hole_diameter": 4.4,
+    "holes_per_flange": 2
+  },
+  "heavy-duty-m5": {
+    "bracket_width": 65,
+    "base_length": 80,
+    "wall_height": 75,
+    "wall_thickness": 7.2,
+    "gusset_thickness": 4.5,
+    "hole_diameter": 5.4,
+    "holes_per_flange": 3
+  }
+}

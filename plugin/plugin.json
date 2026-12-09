@@ -1,0 +1,5 @@
+{
+  "name": "cad-studio",
+  "description": "Local parametric OpenSCAD viewer with live parameter sliders, overhang inspection, and a two-phase 3D-printing workflow for Prusa MK3.9S.",
+  "logo": "assets/logo.svg"
+}
