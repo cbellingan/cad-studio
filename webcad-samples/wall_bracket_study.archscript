@@ -1,0 +1,19 @@
+component Bracket {
+  body wall_plate = box size [12, 120, 80] at [6, 60, 0]
+  body shelf = box size [140, 12, 80] at [82, 114, 0]
+  body rib = box size [12, 40, 24] at [18, 88, 0]
+  body bracket_core = union wall_plate shelf rib
+  color bracket_core 8f98a4
+
+  connector wallFace = axis at [0, 60, 0] dir [-1, 0, 0]
+  connector tipFace = axis at [152, 114, 0] dir [1, 0, 0]
+}
+
+instance bracket = Bracket at [0, 0, 0]
+study bracketStress = fea {
+  part bracket
+  fix bracket.wallFace
+  load bracket.tipFace force [0, -200, 0]
+  material aluminum6061
+  mesh 6
+}

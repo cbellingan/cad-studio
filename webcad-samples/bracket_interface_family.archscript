@@ -1,0 +1,16 @@
+let mediumWidth = 60
+component Bracket(width = 40, thickness = 6, bore = 4) {
+  sketch Outline on XY {
+    rect center [0, 0] size [width, 24] fillet 4 as outline
+  }
+  body blank = extrude Outline by thickness
+  hole mounting = through blank at [0 - width / 4, 0] diameter bore counterbore bore + 4 depth 2
+  hole through blank at [width / 4, 0] diameter bore as locating
+  connector mountingAxis = axis of mounting
+  connector locatingAxis = axis of locating
+  connector top = face of blank.top
+  color blank 6c9fc8
+}
+instance small = Bracket at [0, 0, 0]
+instance medium = Bracket(width = mediumWidth, bore = 5) at [0, 36, 0]
+instance large = Bracket(width = mediumWidth + 20, thickness = 8, bore = 6) at [0, 72, 0]

@@ -1,0 +1,40 @@
+param engagementDeg = 1800
+param threadDiameter = 12
+param threadPitch = 1.75
+param threadLength = 40
+param nutThickness = 10
+
+component Bolt {
+  sketch HeadHex on XZ offset 0 {
+    polygon [[10, 0], [5, 8.660254], [-5, 8.660254], [-10, 0], [-5, -8.660254], [5, -8.660254]]
+  }
+  body bolt_head = extrude HeadHex by 8
+
+  body bolt_thread = screwSurface profile isoMetric diameter threadDiameter pitch threadPitch height threadLength role external fitClass normal runout threadPitch + 0.25 leadIn threadPitch * 0.75 at [0, 27.75, 0] axis y handed right phase 0 profilePhase 0
+  body bolt = union bolt_head bolt_thread
+  color bolt 4F6D8A
+
+  connector axis = axis at [0, 49, 0] dir [0, -1, 0]
+}
+
+
+component Nut {
+  sketch NutHex on XZ offset 0 {
+    polygon [[10.5, 0], [5.25, 9.093267], [-5.25, 9.093267], [-10.5, 0], [-5.25, -9.093267], [5.25, -9.093267]]
+  }
+  body nut = extrude NutHex by nutThickness
+
+  body nut_thread_cutter = screwSurface profile isoMetric diameter threadDiameter pitch threadPitch height nutThickness + 0.2 role internal fitClass normal runout 0.1 + threadPitch / 2 leadIn 0.1 + threadPitch / 2 at [0, nutThickness / 2, 0] axis y handed right phase 0 profilePhase 0
+  body nut = threadCut nut nut_thread_cutter
+  color nut D6A84B
+
+  connector axis = axis at [0, 0, 0] dir [0, -1, 0]
+}
+
+
+instance bolt = Bolt at [0, 0, 0]
+instance nut = Nut at [0, 49, 0]
+
+joint engagement = helical bolt.axis nut.axis angle engagementDeg lead threadPitch range [0, 2880]
+
+diagnostic fitSweep = contact { sweep engagementDeg samples 33 minClearance 0.08 }

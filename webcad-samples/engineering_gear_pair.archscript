@@ -1,0 +1,42 @@
+dimension inDeg = 0 unit deg range [-90,90] step 5
+dimension gearM = 2 unit mm range [1.8,2.2] step 0.1
+let gearY = 20
+let cd = 30 * gearM + 0.3
+component Frame {
+  body plate = box size [130, 6, 80] at [30, 3, 0]
+  body boss_p = cylinder radius 8 height 8 at [0, 10, 0] axis y segments 48
+  body boss_w = cylinder radius 8 height 8 at [cd, 10, 0] axis y segments 48
+  body frame_solid = union plate boss_p boss_w
+  body bore_p = cylinder radius 4.3 height 30 at [0, 10, 0] axis y
+  body bore_w = cylinder radius 4.3 height 30 at [cd, 10, 0] axis y
+  body frame = subtract frame_solid bore_p bore_w
+  color frame 4a5563
+  connector pinionAxis = axis at [0, gearY, 0] dir [0, 1, 0]
+  connector wheelAxis = axis at [cd, gearY, 0] dir [0, 1, 0]
+}
+component PinionShaft {
+  body shaft = cylinder radius 3.9 height 26 at [0, 15, 0] axis y segments 48
+  body key = box size [3.6, 9, 2.5] at [0, 20, 4.65]
+  body shaft_key = union shaft key
+  color shaft_key b08d57
+  body pinion_gear = gear teeth 20 module gearM thickness 10 backlashLinear 0.8 bore 8.2 keyway [4, 2.5] keywayAngle -90 plane XZ at [0, gearY, 0]
+  color pinion_gear 2563eb
+  connector axis = axis at [0, gearY, 0] dir [0, 1, 0]
+}
+component WheelShaft {
+  body shaft = cylinder radius 3.9 height 26 at [cd, 15, 0] axis y segments 48
+  body key = box size [3.6, 9, 2.5] at [cd, 20, 4.65]
+  body shaft_key = union shaft key
+  color shaft_key b08d57
+  body wheel_gear = gear teeth 40 module gearM thickness 10 backlashLinear 0.8 bore 8.2 keyway [4, 2.5] keywayAngle -90 plane XZ at [0, gearY, 0]
+  color wheel_gear 8f98a4
+  connector axis = axis at [cd, gearY, 0] dir [0, 1, 0]
+}
+instance frame = Frame at [0, 0, 0]
+instance pinion = PinionShaft at [0, 0, 0]
+instance wheel = WheelShaft at [0, 0, 0]
+joint drive = revolute frame.pinionAxis pinion.axis angle inDeg range [-3600, 3600]
+joint driven = revolute frame.wheelAxis wheel.axis angle 0 range [-3600, 3600]
+gear_mesh pair = spur drive driven gears [pinion_gear, wheel_gear]
+require mountingCenters = distance frame.pinionAxis frame.wheelAxis equals cd tolerance 0.01
+require transmissionRatio = ratio drive driven equals -0.5 tolerance 0.01 unit ratio

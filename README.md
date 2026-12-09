@@ -27,6 +27,35 @@ Describe objects in natural language, drop in reference photos or hand sketches,
 | :---: | :---: |
 | ![Demo Bracket Upright](designs/demo-bracket/renders/demo-bracket_print_plate_sheet.png) | ![Demo Bracket Split](designs/demo-bracket/renders/demo-bracket_print_plate_strong_sheet.png) |
 
+### More designs
+
+- **`gromit`** — a canary test-pilot figurine (the assistant's avatar), built
+  Dec 9, 2026. `47.0 × 51.9 × 84.2 mm`, watertight, single body, ~46 g PLA,
+  printable support-free via `print_plate` (68 mm base disc). Includes a
+  likeness evaluator (`designs/gromit/eval/`) that scores the model against
+  the avatar in a head-and-shoulders view (silhouette IoU 0.872,
+  width-profile error 0.085) and drove the iterations from v4 to v14.
+  Presets: desk-buddy 1.25×, mini 0.6×.
+- **WebCAD ports** (`designs/webcad-*`, Dec 9, 2026) — four WebCAD
+  ArchScript samples translated to OpenSCAD/BOSL2, with the lessons folded
+  back into the `cad-design` skill (see `webcad-samples/README.md`):
+  - `webcad-bracket-family` — parametric flat bracket, small/medium/large
+    presets (40/60/80 mm), counterbored mounting hole.
+  - `webcad-gear-pair` — 20T/40T spur pair, module 2. The WebCAD original
+    FAILS its own build (5 mm tooth interference); the port fixes the mesh
+    with true BOSL2 involute teeth, corrected center distance 60.5 mm,
+    0.3 mm backlash and 4.5° half-pitch phasing — zero overlap verified
+    numerically on the exported STL.
+  - `webcad-m12-bolt-nut` — M12 × 1.75 printable bolt and nut (BOSL2
+    threading, 0.20 mm diametral clearance). The WebCAD build never
+    returned for this one (thread geometry exceeds the build timeout).
+  - `webcad-wall-bracket` — L-bracket with rib; print plate laid on its
+    back for zero overhang. WebCAD FEA reference: 7.49 MPa max von Mises,
+    0.124 mm displacement at 200 N tip load (Al 6061, SF ~37).
+
+The `cessna-c152` design (assembled 234.8 × 303.9 × 83.5 mm, 23 bodies)
+exceeds the bed and still needs its Phase 2 split before printing.
+
 ---
 
 ## Installation
@@ -131,11 +160,18 @@ cad-studio/
 ├── tools/
 │   └── cad_tool.py                    # CLI: build, verify, sheet, params, export-parts, fork
 ├── designs/
-│   └── demo-bracket/                  # Starter verified design (upright & split print modes)
-│       ├── design.scad
-│       ├── spec.md
-│       ├── presets.json
-│       └── renders/
+│   ├── demo-bracket/                  # Starter verified design (upright & split print modes)
+│   │   ├── design.scad
+│   │   ├── spec.md
+│   │   ├── presets.json
+│   │   └── renders/
+│   ├── gromit/                        # Canary test-pilot figurine + likeness evaluator
+│   ├── cessna-c152/                   # C152 model (assembled, exceeds bed — Phase 2 pending)
+│   ├── webcad-bracket-family/         # WebCAD port: parametric bracket family
+│   ├── webcad-gear-pair/              # WebCAD port: 20T/40T spur pair (mesh fixed)
+│   ├── webcad-m12-bolt-nut/           # WebCAD port: M12 printable bolt + nut
+│   └── webcad-wall-bracket/           # WebCAD port: L-bracket (FEA reference in spec)
+├── webcad-samples/                    # WebCAD ArchScript sources + build verdicts (see its README)
 ├── libraries/                         # BOSL2 downloaded here by install.sh (gitignored)
 ├── plugin/                            # Antigravity plugin source (installed to ~/.gemini/config/plugins/cad-studio)
 │   ├── plugin.json

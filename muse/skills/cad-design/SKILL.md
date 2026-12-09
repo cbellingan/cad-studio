@@ -42,6 +42,92 @@ This skill covers Phase 1: Concept, Geometry and Exact Dimensions. Once the user
   - Ensure boolean overlaps (0.2 to 0.5 mm overlap on unions, 1 to 2 mm overshoot on subtractions) to avoid coplanar zero-thickness faces.
   - Seat models cleanly on `Z = 0` (`min_z = 0`).
 
+## Lessons borrowed from WebCAD (ArchScript)
+
+WebCAD is connected in Muse (`/opt/hatch/connectors/webcad/CONNECTOR.md`)
+and its 127 shipped ArchScript examples are a second design language to
+learn from. Samples we built Dec 9, 2026 live in `webcad-samples/` with
+their verdicts. Steal these patterns; they are all things OpenSCAD/BOSL2
+can express, but WebCAD's validator forces them as discipline.
+
+- **Parametric family = one component with defaults, named instances.**
+  WebCAD writes `component Bracket(width = 40, thickness = 6, bore = 4)`
+  and then `instance small = Bracket`, `instance medium =
+  Bracket(width = 60, bore = 5)`. Our equivalent is one module with
+  defaults plus `presets.json` — but make the pattern explicit: the module
+  IS the family, presets are named instances, and every preset must be
+  verified (the bracket family passed all three sizes in one build).
+- **Name every functional feature and expose it as a datum.** WebCAD
+  names holes (`hole mounting = through blank ... counterbore ...`) and
+  publishes connectors (`connector mountingAxis = axis of mounting`,
+  `connector top = face of blank.top`). In OpenSCAD, name the feature
+  (a module or a named variable for its position) and put its key
+  coordinates in the Customizer block so an assembly can reference them.
+  A hole nobody can find by name is a hole that will be re-drilled.
+- **Encode design intent as checks that fail the build, not just dims.**
+  WebCAD's `require mountingCenters = distance ... equals cd tolerance
+  0.01` and `require transmissionRatio = ratio ... equals -0.5` are
+  checks on relationships (center distance, ratio), not bounding boxes.
+  Our `verify` dimension checks should include the same: center distances
+  between mating features, bore/shaft fits, gear ratios. A model that is
+  the right size but the wrong ratio is still wrong.
+- **Gear mesh: verify tip/root clearance and phasing, never just center
+  distance.** The shipped `engineering_gear_pair` example FAILS WebCAD's
+  own build: the gears penetrate 5 mm at the mesh even though the center
+  distance (60.3 mm) and the ratio check pass. Center distance =
+  (z1+z2)/2 * module + clearance is necessary but not sufficient — the
+  pinion tip must clear the wheel root (addendum + dedendum) and the teeth
+  must be phased tooth-into-gap. WebCAD's verdict: "fix the geometry
+  (offset, notch or slim the parts), never the joint range" — never cheat
+  by limiting motion. In BOSL2 (`BOSL2/gears.scad`), always render a
+  meshed pair and check for tooth overlap in the contact sheet, and prefer
+  a little extra backlash for printed gears.
+- **Printable threads: cut the internal thread, and sweep the fit.**
+  WebCAD builds an external thread with `screwSurface profile isoMetric
+  ... fitClass normal runout ... leadIn ...` and cuts the internal thread
+  with a cutter body (`threadCut nut cutter`) — the same pattern BOSL2
+  threading needs: an external thread plus a slightly oversized internal
+  cutter, with explicit clearance. WebCAD also runs a `diagnostic
+  fitSweep = contact { sweep ... minClearance 0.08 }` that checks
+  clearance through the full engagement. Our equivalent: after modelling
+  a threaded pair, verify the nut's clearance at several rotations (or at
+  least at the tightest point) — a thread that fits at 0° and binds at
+  90° is a failed print.
+- **FEA is a capability OpenSCAD does not have — use WebCAD for it.**
+  A load-bearing bracket gets a study: `study = fea { part, fix (the
+  mounting face), load (the tip, force vector), material, mesh }`. The
+  wall-bracket sample (Al 6061, 200 N tip load, 6 mm mesh) converged at
+  7.49 MPa max von Mises and 0.124 mm displacement against a 276 MPa
+  yield — a first check, not a code check. When a design carries real
+  load, run the same check in WebCAD before printing, and record the
+  safety factor in `spec.md`.
+- **Smell check: flag named things nothing references.** WebCAD's build
+  reports "SMELL — connectors declared but never mated" and an assembly
+  DOF report. Adopt the habit: after `verify`, check that every
+  Customizer parameter and every named feature is actually used by the
+  model. An unused parameter is a stale knob; an unmated connector is a
+  mating face nobody designed for.
+
+## Using WebCAD (operational notes)
+
+- Builds are **serial, one per account**. Never fire parallel builds;
+  a second build returns `busy_user` while one runs.
+- **Slow builds wedge the slot.** A build that exceeds the ~40 s
+  transport timeout (the M12 thread sample, with `screwSurface` +
+  helical joint + 33-sample fit sweep) returns a timeout on our side
+  while the server-side build keeps running and holds the slot for
+  minutes. Validate first (`validate_archscript` is instant and free),
+  run builds with `scrub: false` when the joint motion is not what is
+  being tested, and wait for the slot to free before retrying. Do not
+  re-fire a timed-out build immediately.
+- **Credits (Free plan, renew Jan 1):** builds, validation and pictures
+  cost 0. A STEP export costs 1 AI credit; a single-part stress study
+  costs 5 simulation credits. Free plan holds 10 AI + 10 sim credits.
+  Spend STEP exports and FEA runs deliberately.
+- **Shipped examples can be stale.** The gear-pair example fails its
+  own build. Always `validate` then `execute` an example before trusting
+  it, and treat a FAIL with a specific diagnosis as the useful result.
+
 ## Mandatory verification and visual self-inspection loop
 
 - After every edit to `design.scad`, run both commands:

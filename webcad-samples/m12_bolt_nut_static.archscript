@@ -1,0 +1,32 @@
+// Simplified from m12_printable_bolt_nut: static thread geometry only,
+// no helical joint, no fit sweep — the motion diagnostic is what makes
+// the full sample exceed the ~40 s build transport timeout.
+param threadDiameter = 12
+param threadPitch = 1.75
+param threadLength = 40
+param nutThickness = 10
+
+component Bolt {
+  sketch HeadHex on XZ offset 0 {
+    polygon [[10, 0], [5, 8.660254], [-5, 8.660254], [-10, 0], [-5, -8.660254], [5, -8.660254]]
+  }
+  body bolt_head = extrude HeadHex by 8
+
+  body bolt_thread = screwSurface profile isoMetric diameter threadDiameter pitch threadPitch height threadLength role external fitClass normal runout threadPitch + 0.25 leadIn threadPitch * 0.75 at [0, 27.75, 0] axis y handed right phase 0 profilePhase 0
+  body bolt = union bolt_head bolt_thread
+  color bolt 4F6D8A
+}
+
+component Nut {
+  sketch NutHex on XZ offset 0 {
+    polygon [[10.5, 0], [5.25, 9.093267], [-5.25, 9.093267], [-10.5, 0], [-5.25, -9.093267], [5.25, -9.093267]]
+  }
+  body nut = extrude NutHex by nutThickness
+
+  body nut_thread_cutter = screwSurface profile isoMetric diameter threadDiameter pitch threadPitch height nutThickness + 0.2 role internal fitClass normal runout 0.1 + threadPitch / 2 leadIn 0.1 + threadPitch / 2 at [0, nutThickness / 2, 0] axis y handed right phase 0 profilePhase 0
+  body nut = threadCut nut nut_thread_cutter
+  color nut D6A84B
+}
+
+instance bolt = Bolt at [0, 0, 0]
+instance nut = Nut at [0, 49, 0]

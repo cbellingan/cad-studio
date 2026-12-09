@@ -1,0 +1,62 @@
+{
+  "tag": "v5",
+  "iou": 0.887,
+  "profile_mae": 0.1,
+  "key_widths_avatar": {
+    "h8": 0.651,
+    "h20": 0.902,
+    "h30": 0.941,
+    "h42": 0.985,
+    "h50": 0.996,
+    "h65": 0.956,
+    "h80": 0.821,
+    "h95": 0.551
+  },
+  "key_widths_model": {
+    "h8": 0.532,
+    "h20": 0.802,
+    "h30": 0.946,
+    "h42": 0.976,
+    "h50": 0.981,
+    "h65": 0.972,
+    "h80": 0.819,
+    "h95": 0.974
+  },
+  "key_width_deltas": {
+    "h8": -0.119,
+    "h20": -0.1,
+    "h30": 0.005,
+    "h42": -0.009,
+    "h50": -0.015,
+    "h65": 0.016,
+    "h80": -0.002,
+    "h95": 0.423
+  },
+  "avatar_landmarks": {
+    "head_width_px": 683.0,
+    "eye_spacing_px": 219.6579504299085,
+    "eye_spacing_over_head_w": 0.322,
+    "eye_y_frac": 0.458,
+    "eye_width_px": 187.0,
+    "eye_width_over_head_w": 0.274,
+    "beak_len_px": 106.0,
+    "beak_len_over_head_w": 0.155,
+    "beak_h_px": 170.0,
+    "beak_h_over_head_w": 0.249,
+    "helmet_top_frac": 0.005,
+    "helmet_bottom_frac": 0.399
+  },
+  "model_params": {
+    "head_width_mm": 41.0,
+    "eye_spacing_over_head_w": 0.322,
+    "eye_width_over_head_w": 0.22,
+    "beak_len_over_head_w": 0.22,
+    "beak_h_over_head_w": 0.268
+  },
+  "landmark_deltas": {
+    "eye_spacing_over_head_w": 0.0,
+    "eye_width_over_head_w": -0.054,
+    "beak_len_over_head_w": 0.065,
+    "beak_h_over_head_w": 0.019
+  }
+}
